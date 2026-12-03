@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# The project needs its own autogen.sh which also prepares the bundled libntech
+override_dh_autoreconf:
+	dh_autoreconf ./autogen.sh
+
+# Make sure configure knows we are cross-compiling (it would otherwise try to
+# run cross-compiled test programs)
+override_dh_auto_configure:
+	dh_auto_configure -- $(if $(CROSS_COMPILE),--host=$(CROSS_COMPILE))
+
+override_dh_auto_test:
+	true
+
+# Only include the one particular binary (make install copies and creates lots
+# of unwanted things).
+override_dh_auto_install:
+	install -D -m 755 mender-binary-delta-generator \
+		debian/mender-binary-delta-generator/usr/bin/mender-binary-delta-generator
+
+# Do not build debug symbols packages
+# See https://northerntech.atlassian.net/browse/MEN-6915
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym

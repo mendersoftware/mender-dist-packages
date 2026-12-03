@@ -1,0 +1,17 @@
+Source: mender-binary-delta-generator
+Maintainer: Mender Team <mender@northern.tech>
+Section: devel
+Priority: optional
+Standards-Version: 3.9.2
+Build-Depends-Indep: autoconf, automake, libtool, git, debhelper (>= 10)
+Build-Depends: pkg-config, liblzma-dev, libc6-dev (>= 2.14)
+Homepage: https://mender.io
+
+Package: mender-binary-delta-generator
+Architecture: any
+Depends: mender-artifact, ${shlibs:Depends}, ${misc:Depends}
+Description: Generator for binary delta Mender Artifacts
+ mender-binary-delta-generator generates Mender Artifacts with binary delta
+ updates of read-only root filesystems from two full rootfs-image Mender
+ Artifacts. The generated Artifacts are installed on devices by the
+ mender-binary-delta Update Module.
