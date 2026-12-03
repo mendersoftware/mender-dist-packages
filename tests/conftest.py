@@ -74,6 +74,8 @@ def pytest_addoption(parser):
     parser.addoption("--mender-orchestrator-support-deb-version", required=False)
     parser.addoption("--mender-container-modules-version", required=False)
     parser.addoption("--mender-container-modules-deb-version", required=False)
+    parser.addoption("--mender-binary-delta-version", required=False)
+    parser.addoption("--mender-binary-delta-deb-version", required=False)
     parser.addoption(
         "--commercial-tests", action="store_true", required=False, default=False
     )
@@ -189,6 +191,9 @@ def mender_dist_packages_versions(request):
         ),
         "mender-container-modules": request.config.getoption(
             "--mender-container-modules-deb-version"
+        ),
+        "mender-binary-delta": request.config.getoption(
+            "--mender-binary-delta-deb-version"
         ),
     }
 
