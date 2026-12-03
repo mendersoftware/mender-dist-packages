@@ -1,0 +1,19 @@
+Source: mender-binary-delta
+Maintainer: Mender Team <mender@northern.tech>
+Section: admin
+Priority: optional
+Standards-Version: 3.9.2
+Build-Depends-Indep: autoconf, automake, libtool, git, debhelper (>= 10)
+Build-Depends: pkg-config, liblzma-dev, libc6-dev (>= 2.14)
+Homepage: https://mender.io
+
+Package: mender-binary-delta
+Architecture: any
+Depends: mender-update, ${shlibs:Depends}, ${misc:Depends}
+Recommends: mender-flash
+Description: Mender binary delta Update Module
+ mender-binary-delta provides the Mender Update Module that allows Mender to
+ apply robust delta updates of read-only root filesystems, reducing the
+ amount of data that needs to be downloaded to devices. The module requires
+ /etc/mender/mender-binary-delta.conf describing the root filesystem
+ partitions of the device.
