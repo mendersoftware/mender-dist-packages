@@ -1,0 +1,14 @@
+Source: mender-delta-container-modules-generators
+Maintainer: Mender Team <mender@northern.tech>
+Section: devel
+Priority: optional
+Standards-Version: 3.9.2
+Build-Depends: debhelper (>= 9), m4
+
+Package: mender-delta-docker-compose-generator
+Architecture: all
+Depends: jq, xdelta3, mender-artifact, coreutils, ${misc:Depends}
+Description: Generator for delta-docker-compose Mender Artifacts
+ mender-delta-docker-compose-generator provides the gen_delta-docker-compose
+ generator for Mender Artifacts of type delta-docker-compose, created from two
+ docker-compose Mender Artifacts.

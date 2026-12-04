@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	install -D -m 755 src/gen_delta-docker-compose \
+		debian/mender-delta-docker-compose-generator/usr/bin/gen_delta-docker-compose
+
+override_dh_auto_test:
+	true

@@ -183,7 +183,7 @@ class TestPackageOrchestratorCore:
             # Remove mender-update (and packages that depend on it) to verify
             # that mender-orchestrator-core requires only mender-auth
             setup_tester_ssh_connection.run(
-                f"sudo dpkg --purge remove mender-update mender-configure mender-connect mender-client-version-inventory-script"
+                f"sudo dpkg --purge remove mender-update mender-configure mender-connect mender-client-version-inventory-script mender-delta-docker-compose"
             )
 
             upload_deb_package(

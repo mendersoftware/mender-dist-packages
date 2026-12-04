@@ -114,6 +114,19 @@ declare -A mender_container_modules_generators_props=(
     [commercial]="false"
 )
 
+declare -A mender_delta_container_modules_props=(
+    [recipe_name]="mender-delta-container-modules"
+    [src_url]="https://${MENDER_PRIVATE_REPO_ACCESS_USER}:${MENDER_PRIVATE_REPO_ACCESS_TOKEN}@github.com/mendersoftware/mender-delta-container-modules"
+    [arch_indep]="true"
+    [commercial]="true"
+)
+declare -A mender_delta_container_modules_generators_props=(
+    [recipe_name]="mender-delta-container-modules-generators"
+    [src_url]="https://${MENDER_PRIVATE_REPO_ACCESS_USER}:${MENDER_PRIVATE_REPO_ACCESS_TOKEN}@github.com/mendersoftware/mender-delta-container-modules"
+    [arch_indep]="true"
+    [commercial]="true"
+)
+
 declare -a packages=(
     mender_client4_props
     mender_connect_props
@@ -130,6 +143,8 @@ declare -a packages=(
     mender_orchestrator_support_props
     mender_container_modules_props
     mender_container_modules_generators_props
+    mender_delta_container_modules_props
+    mender_delta_container_modules_generators_props
 )
 
 # Parse args
