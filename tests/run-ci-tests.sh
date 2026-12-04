@@ -61,6 +61,12 @@ if [ -f "$COMMERCIAL_OUTPUT/mender-gateway-deb-version" ] &&
   else
     echo "Skipping mender-binary-delta in pytest args: $COMMERCIAL_OUTPUT/mender-binary-delta-deb-version not present"
   fi
+  if [ -f "$COMMERCIAL_OUTPUT/mender-delta-container-modules-deb-version" ]; then
+    commercial_tests_flags="$commercial_tests_flags --mender-delta-container-modules-version $MENDER_DELTA_CONTAINER_MODULES_VERSION"
+    commercial_tests_flags="$commercial_tests_flags --mender-delta-container-modules-deb-version $(cat $COMMERCIAL_OUTPUT/mender-delta-container-modules-deb-version)"
+  else
+    echo "Skipping mender-delta-container-modules in pytest args: $COMMERCIAL_OUTPUT/mender-delta-container-modules-deb-version not present"
+  fi
 fi
 
 # Fail loudly if no packages were built at all, otherwise pytest would silently

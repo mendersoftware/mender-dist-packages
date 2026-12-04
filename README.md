@@ -74,6 +74,10 @@ names correspond to the Mender components:
 - `mender-snapshot`
 - `mender-orchestrator`
 - `mender-orchestrator-support`
+- `mender-container-modules`
+- `mender-container-modules-generators`
+- `mender-delta-container-modules`
+- `mender-delta-container-modules-generators`
 - `mender-client-version-inventory-script`
 - `mender-container-modules`
 - `mender-container-modules-generators`

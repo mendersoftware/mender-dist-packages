@@ -31,6 +31,8 @@ COMMERCIAL_PACKAGES = [
     "mender-orchestrator-demo",
     "mender-binary-delta",
     "mender-binary-delta-generator",
+    "mender-delta-docker-compose",
+    "mender-delta-docker-compose-generator",
 ]
 
 
