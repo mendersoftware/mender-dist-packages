@@ -1,0 +1,14 @@
+Source: mender-delta-container-modules
+Maintainer: Mender Team <mender@northern.tech>
+Section: admin
+Priority: optional
+Standards-Version: 3.9.2
+Build-Depends: debhelper (>= 9), m4
+
+Package: mender-delta-docker-compose
+Architecture: all
+Depends: jq, xdelta3, docker-ce-cli | docker.io, docker-compose-plugin | docker-compose, mender-update, ${misc:Depends}
+Description: Mender delta-docker-compose Update Module
+ mender-delta-docker-compose provides the delta-docker-compose Mender Update
+ Module that allows Mender to install and update Docker Compose projects on
+ devices using delta updates of the container images.
