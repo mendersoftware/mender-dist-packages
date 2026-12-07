@@ -29,6 +29,8 @@ COMMERCIAL_PACKAGES = [
     "mender-orchestrator",
     "mender-orchestrator-support",
     "mender-orchestrator-demo",
+    "mender-binary-delta",
+    "mender-binary-delta-generator",
 ]
 
 

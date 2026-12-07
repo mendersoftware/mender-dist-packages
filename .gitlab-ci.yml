@@ -54,6 +54,9 @@ variables:
   MENDER_ORCHESTRATOR_SUPPORT_VERSION:
     value: "main"
     description: "Version of mender-orchestrator-support repository"
+  MENDER_BINARY_DELTA_VERSION:
+    value: "master"
+    description: "Version of mender-binary-delta repository"
 
   # Bucket name
   S3_BUCKET_NAME: "mender"
@@ -62,6 +65,7 @@ variables:
   S3_BUCKET_SUBPATH_GATEWAY: "mender-gateway/debian"
   S3_BUCKET_SUBPATH_MONITOR: "mender-monitor/debian"
   S3_BUCKET_SUBPATH_ORCHESTRATOR: "mender-orchestrator/debian"
+  S3_BUCKET_SUBPATH_BINARY_DELTA: "mender-binary-delta/debian"
   # APT repo paths for incoming packages
   S3_BUCKET_REPO_PATH_DEVICE_COMPONENTS: "repos/device-components/incoming"
   S3_BUCKET_REPO_PATH_WORKSTATION_TOOLS: "repos/workstation-tools/incoming"
@@ -166,6 +170,14 @@ variables:
     value: "true"
     options: ["true", "false"]
     description: "Build mender-orchestrator-support package (commercial)"
+  BUILD_MENDER_BINARY_DELTA:
+    value: "true"
+    options: ["true", "false"]
+    description: "Build mender-binary-delta package (commercial)"
+  BUILD_MENDER_BINARY_DELTA_GENERATOR:
+    value: "true"
+    options: ["true", "false"]
+    description: "Build mender-binary-delta-generator package (commercial, built from the same revision as mender-binary-delta, see MENDER_BINARY_DELTA_VERSION)"
 
   # Don't slow down aws cli commands with connections to IMDS: we're not in AWS
   AWS_EC2_METADATA_DISABLED: "true"
@@ -318,6 +330,8 @@ include:
         mender-monitor)                          toggle="${BUILD_MENDER_MONITOR:-true}" ;;
         mender-orchestrator)                     toggle="${BUILD_MENDER_ORCHESTRATOR:-true}" ;;
         mender-orchestrator-support)             toggle="${BUILD_MENDER_ORCHESTRATOR_SUPPORT:-true}" ;;
+        mender-binary-delta)                     toggle="${BUILD_MENDER_BINARY_DELTA:-true}" ;;
+        mender-binary-delta-generator)           toggle="${BUILD_MENDER_BINARY_DELTA_GENERATOR:-true}" ;;
         *) echo "ERROR: maybe_build: unknown package $pkg" >&2; exit 1 ;;
       esac
       if [ "$toggle" = "true" ]; then
@@ -425,6 +439,7 @@ build:pkgs:device-components:
     -   maybe_build $DISTRO $RELEASE $ARCH mender-monitor $MENDER_MONITOR_VERSION
     -   maybe_build $DISTRO $RELEASE $ARCH mender-orchestrator $MENDER_ORCHESTRATOR_VERSION
     -   maybe_build $DISTRO $RELEASE $ARCH mender-orchestrator-support $MENDER_ORCHESTRATOR_SUPPORT_VERSION
+    -   maybe_build $DISTRO $RELEASE $ARCH mender-binary-delta $MENDER_BINARY_DELTA_VERSION
     - fi
     - find output -type f
   artifacts:
@@ -454,9 +469,13 @@ build:pkgs:workstation-tools:
     - maybe_build $DISTRO $RELEASE $ARCH mender-artifact $MENDER_ARTIFACT_VERSION
     - maybe_build $DISTRO $RELEASE $ARCH mender-cli $MENDER_CLI_VERSION
     - maybe_build $DISTRO $RELEASE $ARCH mender-container-modules-generators $MENDER_CONTAINER_MODULES_VERSION
+    - if [ -n "${MENDER_PRIVATE_REPO_ACCESS_TOKEN}" ]; then
+    -   maybe_build $DISTRO $RELEASE $ARCH mender-binary-delta-generator $MENDER_BINARY_DELTA_VERSION
+    - fi
     - find output -type f
   artifacts:
     paths:
+      - output/commercial
       - output/opensource
   parallel: !reference [.mender-dist-packages-workstation_tools-image-matrix-cross, parallel]
 
@@ -550,6 +569,7 @@ test:check-python3-formatting:
       MENDER_MONITOR_VERSION=${MENDER_MONITOR_VERSION}
       MENDER_ORCHESTRATOR_VERSION=${MENDER_ORCHESTRATOR_VERSION}
       MENDER_ORCHESTRATOR_SUPPORT_VERSION=${MENDER_ORCHESTRATOR_SUPPORT_VERSION}
+      MENDER_BINARY_DELTA_VERSION=${MENDER_BINARY_DELTA_VERSION}
       EOF
     - docker run -d --name ${ARM_CONTAINER} --platform linux/arm/v7
       --env-file armhf-tests.env ${ARM_IMAGE} sleep infinity
@@ -696,6 +716,14 @@ test:install-script:resolute:
     - mender-cli --version
     - apt -y install ${CI_PROJECT_DIR}/output/opensource/${OS_FAMILY}-${OS_VERSION_NAME}-amd64/mender-docker-compose-generator*.deb
     - test -x /usr/bin/gen_docker-compose
+    - generator_deb=$(ls ${CI_PROJECT_DIR}/output/commercial/${OS_FAMILY}-${OS_VERSION_NAME}-amd64/mender-binary-delta-generator_*.deb 2>/dev/null || true)
+    - if [ -n "${generator_deb}" ]; then
+    -   apt -y install ${generator_deb}
+    -   test -x /usr/bin/mender-binary-delta-generator
+    -   mender-binary-delta-generator --version
+    - else
+    -   echo "Skipping mender-binary-delta-generator, package not built"
+    - fi
 
 test:pkgs:workstation-tools:bookworm:
   extends: .test:pkgs:workstation-tools
@@ -939,3 +967,42 @@ publish:s3:mender-orchestrator:automatic:
   rules:
     - if: '$PUBLISH_MENDER_DIST_PACKAGES_AUTOMATIC == "true"'
   extends: .template:publish:s3:mender-orchestrator
+
+.template:publish:s3:mender-binary-delta:
+  variables:
+    # Matches both mender-binary-delta and mender-binary-delta-generator
+    PUBLISH_PACKAGE_PREFIX: "mender-binary-delta"
+    PUBLISH_PACKAGE_VERSION: "$MENDER_BINARY_DELTA_VERSION"
+    PUBLISH_PACKAGE_S3_SUBPATH: "$S3_BUCKET_SUBPATH_BINARY_DELTA"
+  extends: .template:publish:s3
+  # Override: the generator is built in the workstation-tools jobs
+  dependencies:
+    - 'build:pkgs:device-components: [debian, bookworm, amd64]'
+    - 'build:pkgs:device-components: [debian, bookworm, arm64]'
+    - 'build:pkgs:device-components: [debian, bookworm, armhf]'
+    - 'build:pkgs:device-components: [debian, trixie, amd64]'
+    - 'build:pkgs:device-components: [debian, trixie, arm64]'
+    - 'build:pkgs:device-components: [debian, trixie, armhf]'
+    - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
+    - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
+    - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
+    - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
+    - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
+    - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
+    - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
+    - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
+    - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
+    - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
+    - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
+    - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
+    - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
+    - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+
+publish:s3:mender-binary-delta:manual:
+  when: manual
+  extends: .template:publish:s3:mender-binary-delta
+
+publish:s3:mender-binary-delta:automatic:
+  rules:
+    - if: '$PUBLISH_MENDER_DIST_PACKAGES_AUTOMATIC == "true"'
+  extends: .template:publish:s3:mender-binary-delta

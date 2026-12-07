@@ -55,6 +55,12 @@ if [ -f "$COMMERCIAL_OUTPUT/mender-gateway-deb-version" ] &&
   # NOTE: Although mender-orchestrator-support is built with no closed source secrets, it cannot be tested without mender-orchestrator so it belongs to "commercial tests"
   commercial_tests_flags="$commercial_tests_flags --mender-orchestrator-support-version $MENDER_ORCHESTRATOR_SUPPORT_VERSION"
   commercial_tests_flags="$commercial_tests_flags --mender-orchestrator-support-deb-version $(cat $COMMERCIAL_OUTPUT/mender-orchestrator-support-deb-version)"
+  if [ -f "$COMMERCIAL_OUTPUT/mender-binary-delta-deb-version" ]; then
+    commercial_tests_flags="$commercial_tests_flags --mender-binary-delta-version $MENDER_BINARY_DELTA_VERSION"
+    commercial_tests_flags="$commercial_tests_flags --mender-binary-delta-deb-version $(cat $COMMERCIAL_OUTPUT/mender-binary-delta-deb-version)"
+  else
+    echo "Skipping mender-binary-delta in pytest args: $COMMERCIAL_OUTPUT/mender-binary-delta-deb-version not present"
+  fi
 fi
 
 # Fail loudly if no packages were built at all, otherwise pytest would silently
