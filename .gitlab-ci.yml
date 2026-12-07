@@ -799,22 +799,57 @@ test:pkgs:workstation-tools:resolute:
     [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-build[0-9]+$ ]] && return 0 || return $?
   }
 
+.publish:dependencies:device-components: &device-components-deps
+  - 'build:pkgs:device-components: [debian, bookworm, amd64]'
+  - 'build:pkgs:device-components: [debian, bookworm, arm64]'
+  - 'build:pkgs:device-components: [debian, bookworm, armhf]'
+  - 'build:pkgs:device-components: [debian, trixie, amd64]'
+  - 'build:pkgs:device-components: [debian, trixie, arm64]'
+  - 'build:pkgs:device-components: [debian, trixie, armhf]'
+  - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
+  - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
+  - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
+
+.publish:dependencies:workstation-tools: &workstation-tools-deps
+  - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
+  - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
+  - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
+  - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+
+# YAML anchors cannot concatenate lists, so the combination has to be spelled out
+.publish:dependencies:all: &all-deps
+  - 'build:pkgs:device-components: [debian, bookworm, amd64]'
+  - 'build:pkgs:device-components: [debian, bookworm, arm64]'
+  - 'build:pkgs:device-components: [debian, bookworm, armhf]'
+  - 'build:pkgs:device-components: [debian, trixie, amd64]'
+  - 'build:pkgs:device-components: [debian, trixie, arm64]'
+  - 'build:pkgs:device-components: [debian, trixie, armhf]'
+  - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
+  - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
+  - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
+  - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
+  - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
+  - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
+  - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
+  - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
+  - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+
 .template:publish:s3:device-components:
   # Cancelling mid-upload strands the S3 lock
   interruptible: false
-  dependencies:
-    - 'build:pkgs:device-components: [debian, bookworm, amd64]'
-    - 'build:pkgs:device-components: [debian, bookworm, arm64]'
-    - 'build:pkgs:device-components: [debian, bookworm, armhf]'
-    - 'build:pkgs:device-components: [debian, trixie, amd64]'
-    - 'build:pkgs:device-components: [debian, trixie, arm64]'
-    - 'build:pkgs:device-components: [debian, trixie, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
+  dependencies: *device-components-deps
   stage: publish
   image: registry.gitlab.com/northern.tech/mender/mender-test-containers/base-debian:master
   tags:
@@ -843,15 +878,7 @@ publish:s3:device-components:automatic:
 .template:publish:s3:workstation_tools:
   # Cancelling mid-upload strands the S3 lock
   interruptible: false
-  dependencies:
-    - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+  dependencies: *workstation-tools-deps
   stage: publish
   image: registry.gitlab.com/northern.tech/mender/mender-test-containers/base-debian:master
   tags:
@@ -912,19 +939,7 @@ publish:production:s3:scripts:install-mender-sh:
 
 .template:publish:s3:
   interruptible: false
-  dependencies:
-    - 'build:pkgs:device-components: [debian, bookworm, amd64]'
-    - 'build:pkgs:device-components: [debian, bookworm, arm64]'
-    - 'build:pkgs:device-components: [debian, bookworm, armhf]'
-    - 'build:pkgs:device-components: [debian, trixie, amd64]'
-    - 'build:pkgs:device-components: [debian, trixie, arm64]'
-    - 'build:pkgs:device-components: [debian, trixie, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
+  dependencies: *device-components-deps
   stage: publish
   image: registry.gitlab.com/northern.tech/mender/mender-test-containers/base-debian:master
   id_tokens:
@@ -1000,27 +1015,7 @@ publish:s3:mender-orchestrator:automatic:
     PUBLISH_PACKAGE_S3_SUBPATH: "$S3_BUCKET_SUBPATH_BINARY_DELTA"
   extends: .template:publish:s3
   # Override: the generator is built in the workstation-tools jobs
-  dependencies:
-    - 'build:pkgs:device-components: [debian, bookworm, amd64]'
-    - 'build:pkgs:device-components: [debian, bookworm, arm64]'
-    - 'build:pkgs:device-components: [debian, bookworm, armhf]'
-    - 'build:pkgs:device-components: [debian, trixie, amd64]'
-    - 'build:pkgs:device-components: [debian, trixie, arm64]'
-    - 'build:pkgs:device-components: [debian, trixie, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
-    - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+  dependencies: *all-deps
 
 .template:publish:s3:mender-delta-container-modules:
   variables:
@@ -1030,27 +1025,7 @@ publish:s3:mender-orchestrator:automatic:
     PUBLISH_PACKAGE_S3_SUBPATH: "$S3_BUCKET_SUBPATH_DELTA_CONTAINER_MODULES"
   extends: .template:publish:s3
   # Override: the generator is built in the workstation-tools jobs
-  dependencies:
-    - 'build:pkgs:device-components: [debian, bookworm, amd64]'
-    - 'build:pkgs:device-components: [debian, bookworm, arm64]'
-    - 'build:pkgs:device-components: [debian, bookworm, armhf]'
-    - 'build:pkgs:device-components: [debian, trixie, amd64]'
-    - 'build:pkgs:device-components: [debian, trixie, arm64]'
-    - 'build:pkgs:device-components: [debian, trixie, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, noble, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, noble, armhf]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, amd64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, arm64]'
-    - 'build:pkgs:device-components: [ubuntu, resolute, armhf]'
-    - 'build:pkgs:workstation-tools: [debian, bookworm, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, bookworm, arm64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, amd64]'
-    - 'build:pkgs:workstation-tools: [debian, trixie, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, noble, arm64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, amd64]'
-    - 'build:pkgs:workstation-tools: [ubuntu, resolute, arm64]'
+  dependencies: *all-deps
 
 publish:s3:mender-binary-delta:manual:
   when: manual
