@@ -595,7 +595,7 @@ build:pkgs:orchestrator:focal:
       - output/commercial
   parallel:
     matrix:
-      - ARCH: [amd64]
+      - ARCH: [amd64, arm64]
 
 test:check-license:
   stage: test:static
