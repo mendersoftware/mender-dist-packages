@@ -1,10 +1,27 @@
 #!/usr/bin/make -f
 
+# Build and link a recent Boost when the target distro's system Boost is too
+# old for the mender client (which requires Boost >= 1.74). Enabled by setting
+# the MENDER_DOWNLOAD_BOOST environment variable to "ON" (e.g. for Ubuntu 20.04
+# "focal", which ships Boost 1.71). Left unset on distros with a suitable system
+# Boost, so their configure command is unchanged.
+ifeq ($(MENDER_DOWNLOAD_BOOST),ON)
+BOOST_CMAKE_ARGS = -D MENDER_DOWNLOAD_BOOST=ON
+endif
+
 %:
 	dh $@ --with systemd
 
 override_dh_auto_configure:
-	dh_auto_configure -- -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTS=OFF
+# Older compilers (e.g. gcc 9 on Ubuntu 20.04 "focal") turn a harmless
+# size_t -> unsigned conversion in the vendored nlohmann/json into an error,
+# because mender builds with -Werror and offers no opt-out. When
+# MENDER_RELAX_WERROR=ON, strip plain -Werror from the source tree's CMake
+# files before configure; -Werror=<specific> hardening flags are untouched.
+ifeq ($(MENDER_RELAX_WERROR),ON)
+	find . \( -name CMakeLists.txt -o -name '*.cmake' \) -exec sed -i -E 's/-Werror([[:space:]]|$$)/\1/g' {} +
+endif
+	dh_auto_configure -- -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTS=OFF $(BOOST_CMAKE_ARGS)
 
 override_dh_auto_test:
 	true
