@@ -84,10 +84,16 @@ checkout_repo_clean_local_path() {
 
 checkout_repo() {
   local -r repo_path=$(checkout_repo_clean_local_path "${REPO_URL}")
+  # NOTE: We intentionally do not pass --also-filter-submodules here. It was
+  # added in git 2.36 and older build environments (e.g. Ubuntu 20.04 "focal"
+  # ships git 2.25) abort on the unknown option. The blob:none filter below is
+  # supported since git 2.19 and already avoids fetching unneeded blobs for the
+  # superproject; dropping the submodule-filter refinement only means submodule
+  # blobs are fetched eagerly, which is negligible for these repositories.
   local cloned=false
   for retry in 1 2 3 4 5; do
     rm -rf "${repo_path}"
-    if git clone --recurse-submodules --filter=blob:none --also-filter-submodules \
+    if git clone --recurse-submodules --filter=blob:none \
       --branch "${VERSION}" "${REPO_URL}" "${repo_path}"; then
       cloned=true
       break
