@@ -250,6 +250,7 @@ docker run --rm \
         --env GOLANG_VERSION \
         --env OVERRIDE_DEBIAN_SUFFIX \
         --env DEBIAN_EXTRA_CHANGELOG \
+        --env MENDER_DOWNLOAD_BOOST \
         ${image} \
         /script \
         ${recipe_name} \

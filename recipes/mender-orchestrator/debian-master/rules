@@ -1,10 +1,19 @@
 #!/usr/bin/make -f
 
+# Build and link a recent Boost when the target distro's system Boost is too
+# old for the orchestrator (which requires Boost >= 1.74). Enabled by setting
+# the MENDER_DOWNLOAD_BOOST environment variable to "ON" (e.g. for Ubuntu 20.04
+# "focal", which ships Boost 1.71). Left unset on distros with a suitable system
+# Boost, so their configure command is unchanged.
+ifeq ($(MENDER_DOWNLOAD_BOOST),ON)
+BOOST_CMAKE_ARGS = -D MENDER_DOWNLOAD_BOOST=ON
+endif
+
 %:
 	dh $@
 
 override_dh_auto_configure:
-	dh_auto_configure -- -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTS=OFF
+	dh_auto_configure -- -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTS=OFF $(BOOST_CMAKE_ARGS)
 
 override_dh_auto_test:
 	true
