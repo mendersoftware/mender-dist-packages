@@ -556,19 +556,25 @@ build:pkgs:orchestrator:focal:
         --build-arg RELEASE="${RELEASE}"
         --build-arg ARCH="${ARCH}"
         mender-test-containers/mender-dist-packages-building
-    # Layer a recent CMake (>= 3.25) on top of the focal builder image, as
-    # required by the orchestrator's download-Boost path. focal ships CMake
-    # 3.16, so install it from Kitware's APT repository. Tag the result as the
-    # image docker-build-package expects.
+    # Layer a pinned CMake on top of the focal builder image. focal ships CMake
+    # 3.16, but the orchestrator's download-Boost path needs the FetchContent
+    # SYSTEM keyword (>= 3.25). We pin 3.28.6: new enough for SYSTEM, but still
+    # 3.x, so it avoids the 4.x strictness that rejects Boost 1.83's bundled
+    # CMake (source_group in libs/locale). Installed from the official Kitware
+    # release tarball, verified against its published SHA-256. Tag the result as
+    # the image docker-build-package expects.
     - |
       docker build --tag "${IMAGE}" - <<DOCKERFILE
       FROM ${IMAGE}-base
       RUN apt-get update \
-       && apt-get install -y --no-install-recommends wget gpg ca-certificates \
-       && wget -qO- https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg \
-       && echo "deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ focal main" > /etc/apt/sources.list.d/kitware.list \
-       && apt-get update \
-       && apt-get install -y --no-install-recommends cmake \
+       && apt-get install -y --no-install-recommends wget ca-certificates \
+       && wget -q https://github.com/Kitware/CMake/releases/download/v3.28.6/cmake-3.28.6-linux-x86_64.tar.gz \
+       && echo "931e3c0d546ee03ca72bb147ccd9b49e3b6252f765f66bf21b9d165519940458  cmake-3.28.6-linux-x86_64.tar.gz" | sha256sum -c - \
+       && tar -C /opt -xzf cmake-3.28.6-linux-x86_64.tar.gz \
+       && rm cmake-3.28.6-linux-x86_64.tar.gz \
+       && ln -sf /opt/cmake-3.28.6-linux-x86_64/bin/cmake /usr/local/bin/cmake \
+       && ln -sf /opt/cmake-3.28.6-linux-x86_64/bin/ctest /usr/local/bin/ctest \
+       && ln -sf /opt/cmake-3.28.6-linux-x86_64/bin/cpack /usr/local/bin/cpack \
        && cmake --version
       DOCKERFILE
     - if [ -n "${MENDER_PRIVATE_REPO_ACCESS_TOKEN}" ]; then
