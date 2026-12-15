@@ -538,6 +538,11 @@ build:pkgs:orchestrator:focal:
     # needs CMake >= 3.25 (installed into the builder image below), which focal's
     # stock 3.16 does not provide. Honored by recipes/mender-orchestrator rules.
     MENDER_DOWNLOAD_BOOST: "ON"
+    # focal's gcc 9 flags a harmless size_t -> unsigned conversion in the
+    # vendored nlohmann/json that newer compilers do not; mender builds with
+    # -Werror and no opt-out. Strip plain -Werror for this build only. Honored
+    # by recipes/mender-orchestrator rules.
+    MENDER_RELAX_WERROR: "ON"
   script:
     - apk --update --no-cache add bash git
     - *maybe-build
