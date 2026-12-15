@@ -52,6 +52,12 @@ currently be one of the following combinations:
 These combinations change in time with new distribution releases and old
 releases going out of support.
 
+*Note: Ubuntu 20.04 `focal` is not part of the regular build matrix (no builder
+image is published for it in `mender-test-containers`). The dedicated
+`build:pkgs:orchestrator:focal` CI job builds the `focal` builder image inline
+and produces `mender-orchestrator` (and `mender-orchestrator-support`) packages
+for `focal` on demand as downloadable artifacts; it does not publish them.*
+
 The `arch` argument specifies the architecture to build the package(s) for and
 can be one of the following values:
 

@@ -495,6 +495,73 @@ build:pkgs:workstation-tools:
       - output/opensource
   parallel: !reference [.mender-dist-packages-workstation_tools-image-matrix-cross, parallel]
 
+# One-off convenience job to build mender-orchestrator (+ -support) for Ubuntu
+# 20.04 "focal".
+#
+# focal is intentionally NOT part of .mender-dist-packages-image-matrix-cross:
+# that matrix drives *every* device-components package, and mender-test-containers
+# does not publish a crosscompile builder image for focal (only debian
+# bookworm/trixie and ubuntu noble/resolute). So, unlike the regular build jobs,
+# this one builds the focal builder image inline from the mender-test-containers
+# Dockerfile and tags it exactly as docker-build-package expects, so the
+# subsequent build finds it locally (via `docker image inspect`) and skips the
+# registry pull.
+#
+# It is scoped to non-mainline branches, is allowed to fail so a focal-specific
+# build issue never blocks the PR, and is not wired into the publish stage: the
+# resulting .deb packages are downloadable from this job's artifacts
+# (output/commercial/ubuntu-focal-<arch>/).
+build:pkgs:orchestrator:focal:
+  stage: build:packages
+  extends: .build:base
+  needs: []
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "production"'
+      when: never
+    - when: on_success
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:29-cli
+  tags:
+    - k8s
+  services:
+    - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:29-dind
+      alias: docker
+  variables:
+    DISTRO: "ubuntu"
+    RELEASE: "focal"
+  script:
+    - apk --update --no-cache add bash git
+    - *maybe-build
+    # Build the focal builder image inline and tag it exactly as
+    # docker-build-package computes it, so it is used from the local daemon.
+    - export IMAGE_VERSION="ci-${CI_PIPELINE_ID:-local}"
+    - IMAGE_PREFIX="registry.gitlab.com/northern.tech/mender/mender-test-containers/mender-dist-packages-builder"
+    - IMAGE="${IMAGE_PREFIX}:crosscompile-${DISTRO}-${RELEASE}-${ARCH}-${IMAGE_VERSION}"
+    - rm -rf mender-test-containers
+    - for retry in 1 2 3 4 5; do
+    -   git clone --depth 1 https://github.com/mendersoftware/mender-test-containers && break
+    -   rm -rf mender-test-containers; sleep "$retry"
+    - done
+    - docker build --tag "${IMAGE}"
+        --build-arg DISTRO="${DISTRO}"
+        --build-arg RELEASE="${RELEASE}"
+        --build-arg ARCH="${ARCH}"
+        mender-test-containers/mender-dist-packages-building
+    - if [ -n "${MENDER_PRIVATE_REPO_ACCESS_TOKEN}" ]; then
+    -   maybe_build $DISTRO $RELEASE $ARCH mender-orchestrator $MENDER_ORCHESTRATOR_VERSION
+    -   maybe_build $DISTRO $RELEASE $ARCH mender-orchestrator-support $MENDER_ORCHESTRATOR_SUPPORT_VERSION
+    - else
+    -   echo "ERROR - mender-orchestrator is commercial, MENDER_PRIVATE_REPO_ACCESS_TOKEN is required" >&2
+    -   exit 1
+    - fi
+    - find output -type f
+  artifacts:
+    paths:
+      - output/commercial
+  parallel:
+    matrix:
+      - ARCH: [amd64, arm64, armhf]
+
 test:check-license:
   stage: test:static
   rules:
