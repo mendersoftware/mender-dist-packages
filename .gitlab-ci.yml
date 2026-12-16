@@ -582,7 +582,7 @@ build:pkgs:mender-client:focal:
       - output/opensource
   parallel:
     matrix:
-      - ARCH: [amd64]
+      - ARCH: [amd64, arm64]
 
 test:check-license:
   stage: test:static
