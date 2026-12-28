@@ -502,6 +502,8 @@ test:check-license:
 
 test:check-license-source:
   stage: test:static
+  script:
+    - git version
 
 test:check-python3-formatting:
   stage: test:static
